@@ -28,7 +28,6 @@ class CommentForm extends Form
      */
     public function __construct($name, CommentingController $controller)
     {
-        $usePreview = $controller->getOption('use_preview');
         $nameRequired = _t('CommentInterface.YOURNAME_MESSAGE_REQUIRED', 'Please enter your name');
         $emailRequired = _t('CommentInterface.EMAILADDRESS_MESSAGE_REQUIRED', 'Please enter your email address');
         $emailInvalid = _t('CommentInterface.EMAILADDRESS_MESSAGE_EMAIL', 'Please enter a valid email address');
@@ -74,30 +73,12 @@ class CommentForm extends Form
             HiddenField::create('ParentCommentID')
         );
 
-        // Preview formatted comment. Makes most sense when shortcodes or
-        // limited HTML is allowed. Populated by JS/Ajax.
-        if ($usePreview) {
-            $fields->insertAfter(
-                'Comment',
-                ReadonlyField::create('PreviewComment', _t('CommentInterface.PREVIEWLABEL', 'Preview'))
-                    ->setAttribute('style', 'display: none') // enable through JS
-            );
-        }
-
         $dataFields->addExtraClass('data-fields');
 
         // save actions
         $actions = FieldList::create(
             FormAction::create('doPostComment', _t('CommentInterface.POST', 'Post'))
         );
-
-        if ($usePreview) {
-            $actions->push(
-                FormAction::create('doPreviewComment', _t('CommentInterface.PREVIEW', 'Preview'))
-                    ->addExtraClass('action-minor')
-                    ->setAttribute('style', 'display: none') // enable through JS
-            );
-        }
 
         $required = RequiredFieldsValidator::create(
             $controller->config()->get('required_fields')
@@ -164,18 +145,6 @@ class CommentForm extends Form
                 $this->loadDataFrom(['Comment' => $prevComment]);
             }
         }
-    }
-
-    /**
-     * @param  array $data
-     * @param  Form $form
-     * @return HTTPResponse
-     */
-    public function doPreviewComment($data, $form)
-    {
-        $data['IsPreview'] = 1;
-
-        return $this->doPostComment($data, $form);
     }
 
     /**
@@ -254,17 +223,10 @@ class CommentForm extends Form
         $comment->AllowHtml = $this->controller->getOption('html_allowed');
         $comment->Moderated = !$requireModeration;
 
-        // Save into DB, or call pre-save hooks to give accurate preview
-        $usePreview = $this->controller->getOption('use_preview');
-        $isPreview = $usePreview && !empty($data['IsPreview']);
-        if ($isPreview) {
-            $comment->extend('onBeforeWrite');
-        } else {
-            $comment->write();
+        $comment->write();
 
-            // extend hook to allow extensions. Also see onBeforePostComment
-            $this->controller->extend('onAfterPostComment', $comment);
-        }
+        // extend hook to allow extensions. Also see onBeforePostComment
+        $this->controller->extend('onAfterPostComment', $comment);
 
         // we want to show a notification if comments are moderated
         if ($requireModeration && !$comment->IsSpam) {

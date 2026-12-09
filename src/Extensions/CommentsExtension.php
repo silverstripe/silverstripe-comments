@@ -40,7 +40,7 @@ class CommentsExtension extends Extension
      * require_login:               Boolean, whether a user needs to login (required for required_permission)
      * require_login_cms:           Allows require_login to be set via the CMS
      * required_permission:         Permission (or array of permissions) required to comment
-     * include_js:                  Enhance operation by ajax behaviour on moderation links (required for use_preview)
+     * include_js:                  Enhance operation by ajax behaviour on moderation links
      * use_gravatar:                Set to true to show gravatar icons
      * gravatar_default:            Theme for 'not found' gravatar {@see http://gravatar.com/site/implement/images}
      * gravatar_rating:             Gravatar rating (same as the standard default)
@@ -54,7 +54,6 @@ class CommentsExtension extends Extension
      * frontend_moderation:         Display unmoderated comments in the frontend, if the user can moderate them.
      * frontend_spam:               Display spam comments in the frontend, if the user can moderate them.
      * html_allowed:                Allow for sanitized HTML in comments
-     * use_preview:                 Preview formatted comment (when allowing HTML)
      * nested_comments:             Enable nested comments
      * nested_depth:                Max depth of nested comments in levels (where root is 1 depth) 0 means no limit.
      *
@@ -86,7 +85,6 @@ class CommentsExtension extends Extension
         'frontend_spam' => false,
         'html_allowed' => false,
         'html_allowed_elements' => ['a', 'img', 'i', 'b'],
-        'use_preview' => false,
         'nested_comments' => false,
         'nested_depth' => 2,
     ];

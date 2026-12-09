@@ -37,7 +37,6 @@ class CommentingController extends Controller
         'CommentsForm',
         'reply',
         'doPostComment',
-        'doPreviewComment',
     ];
 
     /**

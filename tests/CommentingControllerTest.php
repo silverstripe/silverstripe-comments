@@ -50,7 +50,7 @@ class CommentingControllerTest extends FunctionalTest
         $this->autoFollowRedirection = false;
     }
 
-    public function testCommentsFormUsePreview()
+    public function testCommentsFormFields()
     {
         $parent = $this->objFromFixture(ExampleDataObject::class, 'first');
         $commController = CommentingController::create();
@@ -58,29 +58,11 @@ class CommentingControllerTest extends FunctionalTest
         $form = $commController->CommentsForm();
 
         $commentsFields = $form->Fields()->first()->FieldList();
-        $expected = array('Name', 'Email', 'URL', 'Comment');
+        $expected = ['Name', 'Email', 'URL', 'Comment'];
         CommentTestHelper::assertFieldNames($this, $expected, $commentsFields);
 
-        // test with preview on
-        Config::modify()->merge(ExampleDataObject::class, 'comments', array(
-            'use_preview' => true
-        ));
-
-        $parent = $this->objFromFixture(ExampleDataObject::class, 'first');
-        $commController = CommentingController::create();
-        $commController->setOwnerRecord($parent);
-
-        $this->objFromFixture(Comment::class, 'firstComAChild1')->delete();
-        $this->objFromFixture(Comment::class, 'firstComAChild2')->delete();
-        $this->objFromFixture(Comment::class, 'firstComAChild3')->delete();
-
-        SecurityToken::inst()->disable();
-        $this->autoFollowRedirection = false;
-
-        $form = $commController->CommentsForm();
-        $commentsFields = $form->Fields()->first()->FieldList();
-        $expected = array('Name', 'Email', 'URL', 'Comment', 'PreviewComment');
-        CommentTestHelper::assertFieldNames($this, $expected, $commentsFields);
+        $actions = array_map(fn ($action) => $action->getName(), $form->Actions()->toArray());
+        $this->assertSame(['action_doPostComment'], $actions);
     }
 
     public function testApproveUnmoderatedComment()
