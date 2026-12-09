@@ -469,11 +469,9 @@ class CommentsExtension extends Extension
         // Check if enabled
         $enabled = $this->getCommentsEnabled();
         if ($enabled && $this->owner->getCommentsOption('include_js')) {
-            Requirements::javascript('silverstripe/comments:client/dist/js/jquery.min.js');
-            Requirements::javascript('silverstripe/comments:client/dist/js/jquery-validation/jquery.validate.min.js');
             Requirements::javascript('silverstripe/admin:client/dist/js/i18n.js');
             Requirements::add_i18n_javascript('silverstripe/comments:client/lang');
-            Requirements::javascript('silverstripe/comments:client/dist/js/CommentsInterface.js');
+            Requirements::javascript('silverstripe/comments:client/js/CommentsInterface.js', ['defer' => true]);
         }
 
         $controller = CommentingController::create();
@@ -562,7 +560,7 @@ class CommentsExtension extends Extension
      */
     protected function updateModerationFields(FieldList $fields)
     {
-        Requirements::css('silverstripe/comments:client/dist/styles/cms.css');
+        Requirements::css('silverstripe/comments:client/css/cms.css');
 
         $newComments = $this->owner->AllComments()->filter('Moderated', 0);
 

@@ -1,4 +1,4 @@
-<% require css('silverstripe/comments:client/dist/styles/comments.css', 'comments') %>
+<% require css('silverstripe/comments:client/css/comments.css') %>
 
 <% if $CommentsEnabled %>
     <div id="$CommentHolderID" class="comments-holder-container">

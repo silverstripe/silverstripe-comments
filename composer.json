@@ -30,7 +30,8 @@
     },
     "extra": {
         "expose": [
-            "client/dist",
+            "client/css",
+            "client/js",
             "client/lang"
         ]
     },

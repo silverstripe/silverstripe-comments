@@ -1,5 +1,0 @@
-# Ignore dist files
-client/dist/
-
-# Ignore auto-generated language files
-client/lang/

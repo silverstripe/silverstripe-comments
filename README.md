@@ -20,6 +20,12 @@ composer require silverstripe/comments
 
 ## Contributing
 
+### Front-end assets
+
+The JavaScript and CSS in `client/js` and `client/css` are plain files with no
+dependencies and no build step: edit them directly. The front-end script does not
+need jQuery; form validation uses the browser's built-in constraint validation.
+
 ### Translations
 
 Translations of the natural language strings are managed through a
