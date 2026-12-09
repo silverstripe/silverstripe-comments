@@ -8,6 +8,7 @@ use SilverStripe\Comments\Tests\CommentTestHelper;
 use SilverStripe\Comments\Tests\Stubs\ExampleDataObject;
 use SilverStripe\Comments\Tests\Stubs\CommentableItemDisabled;
 use SilverStripe\Comments\Tests\Stubs\CommentableItemEnabled;
+use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Dev\FunctionalTest;
 use SilverStripe\Security\Security;
@@ -72,7 +73,46 @@ class CommentsExtensionTest extends FunctionalTest
 
     public function testUpdateSettingsFields()
     {
-        $this->markTestSkipped('This needs SiteTree installed');
+        Config::modify()->merge(SiteTree::class, 'comments', [
+            'enabled_cms' => true,
+            'require_login_cms' => true,
+            'require_moderation_cms' => true,
+        ]);
+
+        $page = SiteTree::create();
+        $settings = $page->getSettingsFields();
+
+        $this->assertNotNull($settings->dataFieldByName('ProvideComments'));
+        $this->assertNotNull($settings->dataFieldByName('CommentsRequireLogin'));
+        $this->assertNotNull($settings->dataFieldByName('ModerationRequired'));
+
+        // Pages keep these options on the Settings tab, not the main CMS fields
+        $fields = $page->getCMSFields();
+        $this->assertNull($fields->dataFieldByName('ProvideComments'));
+        $this->assertNull($fields->dataFieldByName('CommentsRequireLogin'));
+        $this->assertNull($fields->dataFieldByName('ModerationRequired'));
+    }
+
+    public function testSiteTreeCMSFieldsHaveSingleCommentsTab()
+    {
+        Config::modify()->merge(SiteTree::class, 'comments', [
+            'enabled_cms' => true,
+        ]);
+        $this->logInWithPermission('ADMIN');
+
+        $page = SiteTree::create(['Title' => 'Commentable page', 'ProvideComments' => true]);
+        $page->write();
+
+        $fields = $page->getCMSFields();
+        $root = $fields->fieldByName('Root');
+        $tabNames = array_map(fn ($tab) => $tab->getName(), $root->Tabs()->toArray());
+
+        // The comment moderation tabset is added once, and the scaffolded has_many tab is removed
+        $this->assertSame(1, count(array_keys($tabNames, 'Comments')));
+        $this->assertNotContains('CommentRecords', $tabNames);
+        $this->assertNotNull($fields->fieldByName('Root.Comments.CommentsNewCommentsTab'));
+        $this->assertNotNull($fields->fieldByName('Root.Comments.CommentsCommentsTab'));
+        $this->assertNotNull($fields->fieldByName('Root.Comments.CommentsSpamCommentsTab'));
     }
 
     public function testGetModerationRequired()
@@ -309,7 +349,10 @@ class CommentsExtensionTest extends FunctionalTest
 
     public function testAttachedToSiteTree()
     {
-        $this->markTestSkipped('TODO');
+        $this->assertTrue(SiteTree::create()->attachedToSiteTree());
+
+        $item = $this->objFromFixture(ExampleDataObject::class, 'first');
+        $this->assertFalse($item->attachedToSiteTree());
     }
 
     public function testPagedComments()
