@@ -240,6 +240,14 @@ class CommentForm extends Form
         $comment = Comment::create();
         $form->saveInto($comment);
 
+        // When posting requires a login, the name and email are taken from the member rather than the
+        // submitted data, so a user cannot post a comment that appears to come from someone else.
+        $owner = $this->controller->getOwnerRecord();
+        if ($member && ($owner->CommentsRequireLogin || $owner->PostingRequiredPermission)) {
+            $comment->Name = $member->getName();
+            $comment->Email = $member->Email;
+        }
+
         $comment->ParentID = $data['ParentID'];
         $comment->ParentClass = $data['ParentClassName'];
 

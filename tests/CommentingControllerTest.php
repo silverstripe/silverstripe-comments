@@ -11,6 +11,7 @@ use SilverStripe\Control\Controller;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Dev\FunctionalTest;
+use SilverStripe\Security\Member;
 use SilverStripe\Security\SecurityToken;
 use SilverStripe\Security\Security;
 
@@ -276,6 +277,41 @@ class CommentingControllerTest extends FunctionalTest
             ),
             $parentComment->ChildComments()
         );
+    }
+
+    public function testCommentsFormIgnoresSubmittedNameAndEmailWhenLoginRequired()
+    {
+        Config::modify()->merge(ExampleDataObject::class, 'comments', [
+            'require_login' => true,
+        ]);
+        SecurityToken::inst()->disable();
+
+        $member = $this->objFromFixture(Member::class, 'visitor');
+        $member->Email = 'visitor@example.com';
+        $member->write();
+        $this->logInAs($member);
+
+        $parent = $this->objFromFixture(ExampleDataObject::class, 'second');
+
+        $response = $this->post(
+            'comments/CommentsForm',
+            [
+                'Name' => 'Someone Else',
+                'Email' => 'someone.else@example.com',
+                'Comment' => 'Spoofed comment',
+                'ParentID' => $parent->ID,
+                'ParentClassName' => ExampleDataObject::class,
+                'action_doPostComment' => 'Post',
+            ]
+        );
+
+        $this->assertEquals(302, $response->getStatusCode());
+
+        $comment = Comment::get()->filter('Comment', 'Spoofed comment')->first();
+        $this->assertNotNull($comment);
+        $this->assertEquals($member->getName(), $comment->Name);
+        $this->assertEquals('visitor@example.com', $comment->Email);
+        $this->assertEquals($member->ID, $comment->AuthorID);
     }
 
     /**
