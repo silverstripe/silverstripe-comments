@@ -45,7 +45,7 @@ class CommentsGridFieldApproveAction implements
     {
         $field = $this->getApproveAction($gridField, $record, $columnName);
 
-        return $field ? GridField_ActionMenuItem::DEFAULT_GROUP: null;
+        return $field ? GridField_ActionMenuItem::DEFAULT_GROUP : null;
     }
 
     /**

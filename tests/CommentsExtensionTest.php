@@ -320,7 +320,7 @@ class CommentsExtensionTest extends FunctionalTest
         // Ensure Created times are set, as order not guaranteed if all set to 0
         $comments = $item->PagedComments()->sort('ID');
         $ctr = 0;
-        $timeBase = time()-10000;
+        $timeBase = time() - 10000;
         foreach ($comments as $comment) {
             $comment->Created = $timeBase + $ctr * 1000;
             $comment->write();

@@ -58,4 +58,3 @@ class ExampleDataObject extends DataObject implements TestOnly
         return Director::absoluteURL($this->RelativeLink());
     }
 }
-

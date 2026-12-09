@@ -770,13 +770,13 @@ class Comment extends DataObject
     /**
      * Returns the list of all replies
      *
-     * @return HasManyList<self>
+     * @return SS_List<self>
      */
-    public function AllReplies(): ?HasManyList
+    public function AllReplies(): SS_List
     {
         // No replies if disabled
         if (!$this->getRepliesEnabled()) {
-            return null;
+            return ArrayList::create();
         }
 
         // Get all non-spam comments

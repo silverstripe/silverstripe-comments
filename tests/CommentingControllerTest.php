@@ -193,7 +193,7 @@ class CommentingControllerTest extends FunctionalTest
         );
 
         // specific page
-        $response = $this->get('comments/rss/SilverStripe-Comments-Tests-Stubs-ExampleDataObject/'.$item->ID);
+        $response = $this->get('comments/rss/SilverStripe-Comments-Tests-Stubs-ExampleDataObject/' . $item->ID);
         $this->assertEquals(1, substr_count($response->getBody() ?? '', "<item>"));
         $this->assertStringContainsString('<dc:creator>FA</dc:creator>', $response->getBody());
 
@@ -283,13 +283,13 @@ class CommentingControllerTest extends FunctionalTest
      */
     public function testEncodeClassName()
     {
-        $controller = new CommentingController;
+        $controller = new CommentingController();
         $this->assertSame('SilverStripe-Comments-Model-Comment', $controller->encodeClassName(Comment::class));
     }
 
     public function testDecodeClassName()
     {
-        $controller = new CommentingController;
+        $controller = new CommentingController();
         $this->assertSame(Comment::class, $controller->decodeClassName('SilverStripe-Comments-Model-Comment'));
     }
 }

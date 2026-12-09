@@ -100,19 +100,23 @@ class CommentsExtension extends Extension
         'CommentsRequireLogin' => 'Boolean',
     ];
 
+    /**
+     * Raw relation to all comments. Deliberately not named "Comments", as that would shadow
+     * {@link Comments()}, which filters out spam and unmoderated comments for the frontend.
+     */
     private static $has_many = [
-        'Comments' => Comment::class . '.Parent'
+        'CommentRecords' => Comment::class . '.Parent'
     ];
 
     private static $cascade_deletes = [
-        'Comments',
+        'CommentRecords',
     ];
 
     /**
      * CMS configurable options should default to the config values, but respect
      * default values specified by the object
      */
-    public function populateDefaults()
+    public function onAfterPopulateDefaults()
     {
         $defaults = $this->owner->config()->get('defaults');
 
@@ -507,7 +511,7 @@ class CommentsExtension extends Extension
             return false;
         }
 
-        return (is_subclass_of($class, 'SilverStripe\\CMS\\Model\\SiteTree')) || ($class === 'SilverStripe\\CMS\\Model\\SiteTree');
+        return is_a($class, 'SilverStripe\\CMS\\Model\\SiteTree', true);
     }
 
     /**
@@ -592,8 +596,8 @@ class CommentsExtension extends Extension
         $spamCount = '(' . count($spamComments ?? []) . ')';
 
         if ($fields->hasTabSet()) {
-            // Remove scaffolded tab
-            $fields->removeByName('Comments');
+            // Remove scaffolded relation tab
+            $fields->removeByName('CommentRecords');
 
             $tabs = TabSet::create(
                 'Comments',

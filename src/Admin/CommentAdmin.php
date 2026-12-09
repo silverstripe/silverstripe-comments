@@ -91,7 +91,7 @@ class CommentAdmin extends LeftAndMain implements PermissionProvider
                 Tab::create(
                     'NewComments',
                     _t(
-                        __CLASS__.'.NewComments',
+                        __CLASS__ . '.NewComments',
                         'New ({count})',
                         ['count' => count($newComments ?? [])]
                     ),
@@ -100,7 +100,7 @@ class CommentAdmin extends LeftAndMain implements PermissionProvider
                 Tab::create(
                     'ApprovedComments',
                     _t(
-                        __CLASS__.'.ApprovedComments',
+                        __CLASS__ . '.ApprovedComments',
                         'Approved ({count})',
                         ['count' => count($approvedComments ?? [])]
                     ),
@@ -109,7 +109,7 @@ class CommentAdmin extends LeftAndMain implements PermissionProvider
                 Tab::create(
                     'SpamComments',
                     _t(
-                        __CLASS__.'.SpamComments',
+                        __CLASS__ . '.SpamComments',
                         'Spam ({count})',
                         ['count' => count($spamComments ?? [])]
                     ),

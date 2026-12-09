@@ -46,7 +46,7 @@ class CommentsGridFieldSpamAction implements
     {
         $field = $this->getSpamAction($gridField, $record, $columnName);
 
-        return $field ? GridField_ActionMenuItem::DEFAULT_GROUP: null;
+        return $field ? GridField_ActionMenuItem::DEFAULT_GROUP : null;
     }
 
 
