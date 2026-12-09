@@ -43,8 +43,8 @@ en:
     ApprovedComments: 'Approved ({count})'
     Comments: Approved
     MENUTITLE: Comments
-    NewComments: New
-    SpamComments: Spam
+    NewComments: 'New ({count})'
+    SpamComments: 'Spam ({count})'
   SilverStripe\Comments\Admin\CommentsGridFieldAction:
     APPROVE: Approve
     COMMENTAPPROVED: 'Comment approved.'

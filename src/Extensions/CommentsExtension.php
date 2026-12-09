@@ -589,10 +589,6 @@ class CommentsExtension extends Extension
             CommentsGridFieldConfig::create()
         );
 
-        $newCount = '(' . count($newComments ?? []) . ')';
-        $approvedCount = '(' . count($approvedComments ?? []) . ')';
-        $spamCount = '(' . count($spamComments ?? []) . ')';
-
         if ($fields->hasTabSet()) {
             // Remove scaffolded relation tab
             $fields->removeByName('CommentRecords');
@@ -601,17 +597,29 @@ class CommentsExtension extends Extension
                 'Comments',
                 Tab::create(
                     'CommentsNewCommentsTab',
-                    _t('SilverStripe\\Comments\\Admin\\CommentAdmin.NewComments', 'New') . ' ' . $newCount,
+                    _t(
+                        'SilverStripe\\Comments\\Admin\\CommentAdmin.NewComments',
+                        'New ({count})',
+                        ['count' => $newComments->count()]
+                    ),
                     $newGrid
                 ),
                 Tab::create(
                     'CommentsCommentsTab',
-                    _t('SilverStripe\\Comments\\Admin\\CommentAdmin.Comments', 'Approved') . ' ' . $approvedCount,
+                    _t(
+                        'SilverStripe\\Comments\\Admin\\CommentAdmin.ApprovedComments',
+                        'Approved ({count})',
+                        ['count' => $approvedComments->count()]
+                    ),
                     $approvedGrid
                 ),
                 Tab::create(
                     'CommentsSpamCommentsTab',
-                    _t('SilverStripe\\Comments\\Admin\\CommentAdmin.SpamComments', 'Spam') . ' ' . $spamCount,
+                    _t(
+                        'SilverStripe\\Comments\\Admin\\CommentAdmin.SpamComments',
+                        'Spam ({count})',
+                        ['count' => $spamComments->count()]
+                    ),
                     $spamGrid
                 )
             );
